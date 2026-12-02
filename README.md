@@ -1,5 +1,92 @@
 # Emoji Translator
 
+### 🔗 Live site: **[rickrieger.github.io/emoji-translator](https://rickrieger.github.io/emoji-translator/)**
+
+A text-to-emoji translator from the **Code Immersives** bootcamp in New York City (**March 2021**). It was forked from the instructor's repo. Type in the box, pick one of five options, and the emoji version appears below as you type. The instructor wrote the translation functions (`encode.js`, `translate.js`, `madlib.js`, `search.js` and the emoji list). My job was [`main.js`](main.js): reading the input and the radio buttons, calling the right function, and showing the result. The instructor's original instructions are kept under [Original assignment](#original-assignment-from-the-instructor) below.
+
+| Option | Try typing | You get |
+| --- | --- | --- |
+| **Encode** | `aaaa` | 👽👽👽👽: one emoji per letter |
+| **Translate** | `I heart phone` | I 💜 📱: words that are emoji names become the emoji |
+| **Madlib** | `face food` | a random face and a random food |
+| **Search** | `corn` | 🦄 🍿: every emoji whose name contains the text |
+| **Random** | anything | one of the four above, and it says which |
+
+## What it practices
+
+**Reading form inputs.** A text box's current contents are in its `.value`. For a group of radio buttons, only one has `.checked === true`, and its `.value` says which option it is:
+
+```js
+function getChosenOption() {
+  for (const button of radioButtons) {
+    if (button.checked) {
+      return button.value;   // 'encode', 'translate', 'madlib', 'search' or 'random'
+    }
+  }
+}
+```
+
+**Choosing the right event.** The assignment started with a Submit button. I did the first stretch goal instead: the `input` event fires on **every keystroke**, so the result updates as you type and the button isn't needed. The `change` event on the radio buttons re-translates when you pick a different option.
+
+**Text vs. elements.** Encode, Translate and Madlib return a string, which goes straight into `.innerText`. Search returns an **array of emoji objects**, so each symbol gets its own new `<p>` element. That's why the old results have to be cleared first, as the first fix below shows.
+
+**Showing and hiding.** The second stretch goal is a help list that starts hidden. A `.hidden` class sets `display: none`, and the button flips it on and off with `classList.toggle('hidden')`.
+
+## Run it
+
+It's a static page, so there's nothing to install: open `index.html` in a browser. It's published with **GitHub Pages** from the `master` branch.
+
+## Cleanup log
+
+### 2026-12-02
+
+My "finished" commit did all five options and both stretch goals: translating as you type, and the help toggle. I also fixed a typo in the instructor's README ("serach"), and that 2021 fix is kept below. Translating on every keystroke exposed two bugs, though.
+
+**1. Search results piled up as you typed**
+
+*Why:* search adds a `<p>` for each match but never removed the old ones. Since it now ran on every keystroke, typing `corn` showed **29** emojis: the matches for `c`, `co`, `cor` and `corn` all stacked up, instead of just 🦄 🍿. The instructions do say to clear the results first ("hint: use `.innerHTML`"). Now it does.
+
+```js
+resultsElement.innerHTML = ''; // clear the last results before adding new ones
+```
+
+**2. Picking a different option didn't update the result**
+
+*Why:* the translation ran only when the **text** changed. Typing `alien` with Encode chosen and then clicking Translate still showed the encoded letters until you typed again. Each radio button now also listens for `change`.
+
+**3. Tidied `main.js`**
+
+*Why:* the Random option repeated the entire encode / translate / madlib / search block a second time, about 40 lines. Now Random just picks one of the four option names, and the same code runs it:
+
+```js
+if (option === 'random') {
+  option = randomElement(['encode', 'translate', 'madlib', 'search']);
+}
+```
+
+The search display became one `showSearchResults()` function. `newChildElement` was used without `let` or `const`, which made it a global variable, so that's fixed too. I removed the commented-out submit button code. To check nothing changed, I typed the same words in all five modes with the old and new code, using the same **seeded** random numbers: 1,740 results in all, every one identical.
+
+**4. The help section, empty input, and Random**
+
+*Why:* four smaller fixes.
+
+- **The help list was unfinished.** Two of the five descriptions just said "Madlib" and "search", and "translate returns the text entered" was wrong. Each now explains what the option does, with an example.
+- **The help toggle was a link to `#`.** It's now a real `<button>` that says Show or Hide and tells screen readers whether the list is open. It uses `classList.toggle` with a correctly spelled `.hidden` class (it was `dissapear`).
+- **Clearing the box didn't clear the result.** The old result stayed on screen, and in Search mode it showed all **83** emojis, because every name contains the empty string. An empty box now shows nothing.
+- **Random didn't say what it did.** It now shows which option it picked, so a surprising result makes sense.
+
+The text box also got a label, the page got a heading and readable spacing, and long results wrap on a phone. I checked at 375px wide: no sideways scroll.
+
+**5. Updated the live site and added this README**
+
+*Why:* the page was already on GitHub Pages, so the live site now shows these changes. The script and stylesheet links have a version tag (`?v=2026-12-02`), so returning visitors don't get the old `main.js` from their browser's cache.
+
+---
+
+## Original assignment (from the instructor)
+
+### Emoji Translator
+
 > In this project, we'll work with HTML `input` elements in the form of text inputs and radio check buttons. In our finished application, the user will type something into the input box, select one of the options from the radio buttons, then click 'submit'. Depending on the selected radio button, some kind of result will be calculated and displayed back to the user underneath.
 
 ## A Walkthrough
