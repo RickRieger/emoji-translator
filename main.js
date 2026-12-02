@@ -1,110 +1,77 @@
-// //grabbed the submit button
-// const submitButton = document.querySelector('#submit-button');
-// submitButton.addEventListener('click', mainFunction);
+// Translate as you type (stretch goal 1), so there's no submit button.
+// Everything happens in translateInput(), which runs whenever the text
+// or the chosen option changes.
 
-const inputElement = document.querySelector('[type="text"]');
-inputElement.addEventListener('input', mainFunction);
+const inputElement = document.querySelector('#translator-input');
+const resultsElement = document.querySelector('#results');
+const radioButtons = document.querySelectorAll('[type="radio"]');
+
+inputElement.addEventListener('input', translateInput);
 
 // Picking a different option re-translates what's already typed
-for (const radio of document.querySelectorAll('[type="radio"]')) {
-  radio.addEventListener('change', mainFunction);
+for (const radio of radioButtons) {
+  radio.addEventListener('change', translateInput);
 }
 
-const anchorTag = document.querySelector('a');
+// ----- Help text (stretch goal 2) -----
 
+const anchorTag = document.querySelector('#anchor-tag');
 const unorderedList = document.querySelector('ul');
 
-
-anchorTag.addEventListener('click', function(){
-  
-  if (unorderedList.className === 'dissapear'){
-unorderedList.className = 'noClass'
-}
-  else if(unorderedList.className === 'noClass'){
-  unorderedList.className = 'dissapear';
-}
+anchorTag.addEventListener('click', function () {
+  if (unorderedList.className === 'dissapear') {
+    unorderedList.className = 'noClass';
+  } else if (unorderedList.className === 'noClass') {
+    unorderedList.className = 'dissapear';
+  }
 });
 
+// ----- Translating -----
 
-
-
-
-function mainFunction(){
- 
-  
-  
-  const inputValue = inputElement.value;
-  let displayResultsElement = document.querySelector('#results');
-  const radioButtons = document.querySelectorAll('[type="radio"]');
-  let buttonValue = '';
-  
-  
-  for (const button of radioButtons){
-    if (button.checked){
-      buttonValue = button.value;
+// The value of whichever radio button is checked: 'encode', 'translate', ...
+function getChosenOption() {
+  for (const button of radioButtons) {
+    if (button.checked) {
+      return button.value;
     }
   }
-  
+  return '';
+}
 
+function translateInput() {
+  const text = inputElement.value;
+  let option = getChosenOption();
 
-  if (buttonValue === 'encode'){
-    displayResultsElement.innerText = encode(inputValue);
+  // Random picks one of the other four
+  if (option === 'random') {
+    option = randomElement(['encode', 'translate', 'madlib', 'search']);
   }
-  else if (buttonValue === 'translate'){
-    displayResultsElement.innerText  = translate(inputValue);
+
+  if (option === 'encode') {
+    resultsElement.innerText = encode(text);
+  } else if (option === 'translate') {
+    resultsElement.innerText = translate(text);
+  } else if (option === 'madlib') {
+    resultsElement.innerText = madlib(text);
+  } else if (option === 'search') {
+    showSearchResults(search(text));
   }
-  else if (buttonValue === 'madlib'){
-    displayResultsElement.innerText  = madlib(inputValue);
+}
+
+// search() returns emoji objects, not text: show each symbol in its own <p>
+function showSearchResults(matches) {
+  resultsElement.innerHTML = ''; // clear the last results before adding new ones
+
+  if (matches.length === 0) {
+    const message = document.createElement('p');
+    message.innerText = 'no emoji found';
+    resultsElement.appendChild(message);
+    return;
   }
-  else if (buttonValue === 'search'){
-    
-    displayResultsElement.innerHTML = ''; // clear the last results before adding new ones
-    const emojiObject = search(inputValue);
-    if (emojiObject.length === 0){
-      newChildElement = document.createElement('p');
-      let results2 = displayResultsElement.appendChild(newChildElement);
-      results2.innerText = 'no emoji found';
-    }
-    else{
-      for (const emoji of emojiObject){
-        newChildElement = document.createElement('p');
-        let results2 = displayResultsElement.appendChild(newChildElement);
-        results2.innerText = emoji.symbol;
-      }
-    }
+
+  for (const emoji of matches) {
+    const symbol = document.createElement('p');
+    symbol.innerText = emoji.symbol;
+    resultsElement.appendChild(symbol);
   }
-  else if (buttonValue === 'random'){
-    const radioButtons = ['encode', 'translate', 'madLib', 'search']
-    let randomButton = randomElement(radioButtons);
-    
-    if (randomButton === 'encode'){
-      displayResultsElement.innerText = encode(inputValue);
-    }
-    else if (randomButton === 'translate'){
-      displayResultsElement.innerText  = translate(inputValue);
-      
-    }
-    else if (randomButton === 'madLib'){
-      displayResultsElement.innerText  = madlib(inputValue);
-      
-      
-    }
-    else if (randomButton === 'search'){
-      displayResultsElement.innerHTML = ''; // clear the last results before adding new ones
-      const emojiObject = search(inputValue);
-      if (emojiObject.length === 0){
-        newChildElement = document.createElement('p');
-        let results2 = displayResultsElement.appendChild(newChildElement);
-        results2.innerText = 'no emoji found';
-      }
-      else{
-        for (const emoji of emojiObject){
-          newChildElement = document.createElement('p');
-          let results2 = displayResultsElement.appendChild(newChildElement);
-          results2.innerText = emoji.symbol;
-        }
-      }
-    }
-  }
-  
-};
+}
