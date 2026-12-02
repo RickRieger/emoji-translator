@@ -53,6 +53,7 @@ function mainFunction(){
   }
   else if (buttonValue === 'search'){
     
+    displayResultsElement.innerHTML = ''; // clear the last results before adding new ones
     const emojiObject = search(inputValue);
     if (emojiObject.length === 0){
       newChildElement = document.createElement('p');
@@ -84,6 +85,7 @@ function mainFunction(){
       
     }
     else if (randomButton === 'search'){
+      displayResultsElement.innerHTML = ''; // clear the last results before adding new ones
       const emojiObject = search(inputValue);
       if (emojiObject.length === 0){
         newChildElement = document.createElement('p');
