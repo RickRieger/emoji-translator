@@ -5,6 +5,11 @@
 const inputElement = document.querySelector('[type="text"]');
 inputElement.addEventListener('input', mainFunction);
 
+// Picking a different option re-translates what's already typed
+for (const radio of document.querySelectorAll('[type="radio"]')) {
+  radio.addEventListener('change', mainFunction);
+}
+
 const anchorTag = document.querySelector('a');
 
 const unorderedList = document.querySelector('ul');
