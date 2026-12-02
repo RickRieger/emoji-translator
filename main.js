@@ -15,15 +15,14 @@ for (const radio of radioButtons) {
 
 // ----- Help text (stretch goal 2) -----
 
-const anchorTag = document.querySelector('#anchor-tag');
-const unorderedList = document.querySelector('ul');
+const helpButton = document.querySelector('#anchor-tag');
+const descriptions = document.querySelector('#descriptions');
 
-anchorTag.addEventListener('click', function () {
-  if (unorderedList.className === 'dissapear') {
-    unorderedList.className = 'noClass';
-  } else if (unorderedList.className === 'noClass') {
-    unorderedList.className = 'dissapear';
-  }
+// classList.toggle adds the class if it's missing and removes it if it's there
+helpButton.addEventListener('click', function () {
+  const nowHidden = descriptions.classList.toggle('hidden');
+  helpButton.textContent = nowHidden ? 'Show descriptions' : 'Hide descriptions';
+  helpButton.setAttribute('aria-expanded', String(!nowHidden));
 });
 
 // ----- Translating -----
@@ -38,13 +37,23 @@ function getChosenOption() {
   return '';
 }
 
+const randomNote = document.querySelector('#random-note');
+
 function translateInput() {
   const text = inputElement.value;
   let option = getChosenOption();
+  randomNote.textContent = '';
 
-  // Random picks one of the other four
+  // Nothing typed: show nothing (search('') would match every emoji)
+  if (text.trim() === '') {
+    resultsElement.innerHTML = '&nbsp;';
+    return;
+  }
+
+  // Random picks one of the other four, and says which
   if (option === 'random') {
     option = randomElement(['encode', 'translate', 'madlib', 'search']);
+    randomNote.textContent = `Random picked: ${option}`;
   }
 
   if (option === 'encode') {
