@@ -5,19 +5,21 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Emoji Translator</title>
         <link href="./emoji.png" rel="shortcut icon" type="image/jpg"/>
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="style.css?v=2026-12-02">
     </head>
     <body>
-        <a href="#" id="anchor-tag">Click here to hide/show descriptions.</a>
-        <ul class = 'dissapear'>
-            <li>Encode finds an emoji that starts with the letter typed</li>
-            <li>translate returns the text entered</li>
-            <li>Madlib</li>
-            <li>search</li>
-            <li>random-randomly chooses one of the above</li>
+        <h2>Emoji Translator</h2>
+        <button type="button" id="anchor-tag" aria-expanded="false" aria-controls="descriptions">Show descriptions</button>
+        <ul id="descriptions" class="hidden">
+            <li><strong>Encode</strong> replaces each letter with an emoji whose name starts with it (aaaa → 👽👽👽👽).</li>
+            <li><strong>Translate</strong> replaces each word that is an emoji's name with that emoji (alien → 👽).</li>
+            <li><strong>Madlib</strong> replaces each category word (face, food, animal, plant, drink, vehicle, weather...) with a random emoji from it.</li>
+            <li><strong>Search</strong> lists every emoji whose name contains what you type (corn → 🦄 🍿).</li>
+            <li><strong>Random</strong> picks one of the four above each time.</li>
         </ul>
+        <label for="translator-input">Type something to translate:</label>
         <input type="text" id="translator-input">
-        
+
         <form>
             <p>How would you like to translate?</p>
             <div class="radio-button-section">
@@ -43,6 +45,7 @@
         </form>
 
         <h1 id="results">&nbsp;</h1>
+        <p id="random-note"></p>
 
         <script src="./emojis.js"></script>
         <script src="./encode.js"></script>
@@ -51,6 +54,6 @@
         <script src="./translate.js"></script>
         <script src="./madlib.js"></script>
         <script src="./search.js"></script>
-        <script src="./main.js"></script>
+        <script src="./main.js?v=2026-12-02"></script>
     </body>
 </html>
